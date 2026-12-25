@@ -1,4 +1,4 @@
-# SolarFleet + PV Doctor (Avishkaar S4)
+#  PV Doctor (Avishkaar S4)
 
 **SolarFleet finds the weak string. PV Doctor finds out why.**
 
