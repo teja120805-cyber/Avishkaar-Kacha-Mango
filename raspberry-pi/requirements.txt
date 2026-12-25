@@ -1,0 +1,5 @@
+pyserial>=3.5
+# optional hardware on the Pi (see the build guide):
+# luma.oled          SSD1306 OLED
+# luma.led_matrix    MAX7219 8x8 matrix
+# gpiozero           piezo alarm (already on Raspberry Pi OS)

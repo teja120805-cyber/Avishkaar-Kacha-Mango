@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SolarFleet Edge</title>
+<style>
+  :root { --bg:#0f1720; --card:#17212c; --line:#26323f; --text:#e6edf3; --mute:#8b98a5;
+          --ok:#2ea043; --warn:#d29922; --bad:#f85149; --accent:#f0b429; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; gap:14px; padding:14px 20px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; } header h1 span { color:var(--accent); }
+  .pill { padding:4px 10px; border-radius:999px; font-size:13px; background:var(--line); }
+  .pill.ok { background:rgba(46,160,67,.2); color:#56d364; } .pill.bad { background:rgba(248,81,73,.2); color:#ff7b72; }
+  .pill.warn { background:rgba(210,153,34,.2); color:#e3b341; }
+  main { display:grid; grid-template-columns: 2fr 1fr; gap:16px; padding:16px 20px; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .card h2 { font-size:15px; margin:0 0 12px; color:var(--mute); font-weight:600; }
+  .meta { display:flex; gap:18px; color:var(--mute); font-size:13px; margin-bottom:14px; flex-wrap:wrap; }
+  .meta b { color:var(--text); }
+  .strings { display:grid; grid-template-columns:repeat(auto-fit, minmax(90px,1fr)); gap:10px; }
+  .s { border:1px solid var(--line); border-radius:8px; padding:10px; text-align:center; }
+  .bar { height:120px; background:#0b1118; border-radius:6px; position:relative; margin:8px 0; overflow:hidden; }
+  .bar i { position:absolute; bottom:0; left:0; right:0; background:var(--ok); transition:height .5s; }
+  .bar .ref { position:absolute; left:0; right:0; border-top:1px dashed var(--mute); }
+  .s.weak .bar i { background:var(--warn); } .s.open .bar i { background:var(--bad); }
+  .s.weak { border-color:var(--warn); } .s.open { border-color:var(--bad); }
+  .s .pct { font-size:20px; font-weight:700; } .s small { color:var(--mute); display:block; font-size:12px; }
+  .alert { border-left:3px solid var(--mute); padding:8px 10px; margin-bottom:8px; background:#111a23; border-radius:4px; font-size:13px; }
+  .alert.critical { border-color:var(--bad); } .alert.warning { border-color:var(--warn); }
+  .alert.cleared { opacity:.55; }
+  .alert .t { color:var(--mute); font-size:12px; }
+  button { background:var(--line); color:var(--text); border:1px solid #344252; border-radius:6px; padding:7px 10px; cursor:pointer; font-size:13px; margin:3px 3px 3px 0; }
+  button:hover { border-color:var(--accent); } button.on { background:var(--bad); border-color:var(--bad); }
+  .big { font-size:28px; font-weight:700; }
+  .banner { margin-bottom:12px; padding:10px 12px; border-radius:8px; font-weight:600; }
+  .banner.ok { background:rgba(46,160,67,.15); color:#56d364; } .banner.bad { background:rgba(248,81,73,.15); color:#ff7b72; }
+  .banner.warn { background:rgba(210,153,34,.15); color:#e3b341; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span>SolarFleet</span> Edge · on-site string monitor</h1>
+  <span class="pill" id="input">input</span>
+  <span class="pill" id="uplink">uplink</span>
+  <span class="pill" id="queue">queue</span>
+</header>
+<main>
+  <section>
+    <div id="invs"></div>
+  </section>
+  <aside>
+    <div class="card" style="margin-bottom:16px">
+      <h2>Internet outage demo</h2>
+      <p style="font-size:13px;color:var(--mute);margin-top:0">Stops uploads to SolarFleet as if the site's internet went down. Detection and storage keep running on the Pi. (Or pull the real network.)</p>
+      <button id="outage">Cut internet to SolarFleet</button>
+      <div style="margin-top:10px;font-size:13px">Stored on the Pi: <b id="stored">0</b> readings · waiting to send: <b id="waiting">0</b></div>
+    </div>
+    <div class="card" id="simcard" style="display:none;margin-bottom:16px">
+      <h2>Simulated inverter controls</h2>
+      <div id="simbtns"></div>
+    </div>
+    <div class="card">
+      <h2>Alerts found on the Pi</h2>
+      <div id="alerts"><div class="t" style="color:var(--mute)">No alerts yet.</div></div>
+    </div>
+  </aside>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = ts => new Date(ts * 1000).toLocaleTimeString();
+let outage = false;
+
+function post(path, body) {
+  return fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+}
+$("outage").onclick = () => { outage = !outage; post("/api/outage", {on: outage}); };
+
+function simButtons(n) {
+  let h = '<button onclick="sim(\'normal\')">All healthy</button><button onclick="sim(\'cloud\')">Cloud passes</button>' +
+          '<button onclick="sim(\'comm\')">Unplug inverter 15 s</button><br>';
+  for (let k = 1; k <= n; k++) h += `<button onclick="sim('weak${k}')">Weaken S${k}</button>`;
+  h += '<br>';
+  for (let k = 1; k <= n; k++) h += `<button onclick="sim('open${k}')">Open S${k}</button>`;
+  $("simbtns").innerHTML = h;
+}
+function sim(cmd) { post("/api/sim", {cmd}); }
+
+function render(d) {
+  const st = d.status;
+  const wifiOn = st.wifi_input && (d.now - st.wifi_last < 10);
+  $("input").textContent = wifiOn ? st.wifi_input + (st.input.startsWith("reading") ? " + USB" : "") : st.input;
+  const online = st.uplink === "online";
+  $("uplink").textContent = "SolarFleet: " + st.uplink;
+  $("uplink").className = "pill " + (online ? "ok" : st.uplink.startsWith("offline") ? "bad" : "warn");
+  const waiting = d.queued_readings + d.queued_alerts;
+  $("queue").textContent = waiting ? `${waiting} saved, waiting to send` : "nothing waiting";
+  $("queue").className = "pill " + (waiting > 5 ? "warn" : "");
+  $("stored").textContent = d.stored_readings; $("waiting").textContent = waiting;
+  outage = st.outage_demo;
+  $("outage").textContent = outage ? "Restore internet" : "Cut internet to SolarFleet";
+  $("outage").className = outage ? "on" : "";
+  if (d.sim && !$("simbtns").innerHTML) { $("simcard").style.display = ""; simButtons(6); }
+
+  let html = "";
+  for (const r of d.inverters) {
+    const lost = d.comm_lost[r.inverter_id];
+    const bad = r.strings.filter(s => s.state !== "ok");
+    let banner;
+    if (lost) banner = `<div class="banner bad">Inverter not answering. Last data ${fmt(r.ts)}.</div>`;
+    else if (r.low_light) banner = `<div class="banner warn">Too little sun to judge the strings right now.</div>`;
+    else if (bad.length) {
+      const s = bad[0];
+      banner = `<div class="banner ${s.state === "open" ? "bad" : "warn"}">String ${s.n} ${s.state === "open" ? "is OPEN (no current)" : "is WEAK: " + Math.round(s.ratio * 100) + "% of normal"}` +
+               (s.lost_w ? ` · about ${(s.lost_w / 1000).toFixed(1)} kW lost` : "") + `</div>`;
+    } else banner = `<div class="banner ok">All ${r.strings.length} strings are healthy.</div>`;
+    const totalKw = r.strings.reduce((a, s) => a + s.p, 0) / 1000;
+    html += `<div class="card" style="margin-bottom:16px"><h2>${r.inverter_id} · ${r.strings.length} strings</h2>${banner}
+      <div class="meta"><span>Sun <b>${r.irradiance ?? "-"} W/m²</b></span><span>Module <b>${r.temp_c ?? "-"} °C</b></span>
+      <span>DC power <b>${totalKw.toFixed(1)} kW</b></span><span>Median string <b>${r.median_a} A</b></span>
+      <span>Source <b>${r.source}</b></span><span>Updated <b>${fmt(r.ts)}</b></span></div><div class="strings">`;
+    for (const s of r.strings) {
+      const h = Math.max(0, Math.min(1.2, s.ratio)) / 1.2 * 100;
+      html += `<div class="s ${s.state}"><b>S${s.n}</b><div class="bar"><div class="ref" style="bottom:${100 / 1.2}%"></div><i style="height:${h}%"></i></div>
+        <div class="pct">${Math.round(s.ratio * 100)}%</div><small>${s.i.toFixed(2)} A · ${s.v ? s.v.toFixed(0) : "-"} V</small></div>`;
+    }
+    html += `</div></div>`;
+  }
+  $("invs").innerHTML = html || '<div class="card">Waiting for inverter data…</div>';
+
+  if (d.alerts.length) {
+    $("alerts").innerHTML = d.alerts.map(a => `<div class="alert ${a.severity} ${a.status}">
+      <div class="t">${fmt(a.ts)} · ${a.inverter_id}${a.string ? " · S" + a.string : ""} · ${a.status === "cleared" ? "cleared " + fmt(a.cleared_ts) : "OPEN"}
+      · ${a.synced ? "sent to SolarFleet" : "saved on Pi, not sent yet"}</div>${a.message}</div>`).join("");
+  }
+}
+
+async function tick() {
+  try { render(await (await fetch("/api/state")).json()); } catch (e) { $("input").textContent = "edge app not reachable"; }
+}
+tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
