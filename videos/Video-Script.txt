@@ -1,0 +1,20 @@
+1-minute video script: SolarFleet + PV Doctor
+(Max 1 minute. Upload to YouTube, unlisted is fine, and paste the link in the submission portal.)
+
+[0:00-0:08] Slide 1: Team introduction
+Hi, we're Team ____ from VIT Vellore: I'm Teja, with ____, ____ and ____. This is SolarFleet and PV Doctor.
+
+[0:08-0:18] Slide 2: Problem and motivation
+India is putting solar on lakhs of rooftops, but panels lose energy silently. Data is split across brand portals, and even an alert says a string is weak, not why. So technicians guess.
+
+[0:18-0:30] Slide 3: Solution overview
+Our SolarFleet platform already unifies every inverter brand and flags weak strings. PV Doctor, a five-thousand-rupee ESP32 tool, traces the panel's current-voltage curve on site, names the fault, and closes the SolarFleet alert.
+
+[0:30-0:41] Slide 4: Top 3 novel features
+Three things are new: a closed loop from fleet alert to confirmed repair; explainable physics plus machine learning; and lab-grade diagnosis for five thousand rupees.
+
+[0:41-0:51] Slide 5: Implementation plan
+SolarFleet already runs. In November we build PV Doctor and train it on faults we create ourselves, then integrate it, and prove accuracy on data it has never seen.
+
+[0:51-1:00] Slide 6: Positive impact
+Households get the savings they were promised, more clean power comes from panels already installed, and public subsidies deliver. SolarFleet finds the loss, PV Doctor finds the cause. Thank you.

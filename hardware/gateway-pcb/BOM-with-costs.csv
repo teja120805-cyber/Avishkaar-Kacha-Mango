@@ -1,0 +1,89 @@
+Refs,Qty,Value,Footprint,MPN,Build,Unit INR,Line INR,Fitted
+J1,1,9-24V DC IN,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",9-24V DC IN,Basic,12,12,yes
+F1,1,1.1A hold (1206),Fuse_1206_3216Metric,1206L110,Basic,6,6,yes
+D1,1,SS34,D_SMA,SS34,Basic,2,2,yes
+D2,1,SMBJ26CA,D_SMB,SMBJ26CA,Basic,5,5,yes
+C1,1,10uF 50V,C_1206_3216Metric,10uF 50V,Basic,3,3,yes
+C2,1,100nF 50V,C_0805_2012Metric,100nF 50V,Basic,0.5,0.5,yes
+U1,1,AP63205WU,TSOT-23-6,AP63205WU,Basic,28,28,yes
+C3 C8 C10 C14 C15 C16 C23,7,100nF,C_0805_2012Metric,100nF,Basic,0.5,3.5,yes
+L1,1,6.8uH 2A,L_Bourns_SRN6045TA,6.8uH 2A,Basic,10,10,yes
+C4 C5,2,22uF 10V,C_1206_3216Metric,22uF 10V,Basic,3,6,yes
+D3,1,SS14,D_SMA,SS14,Basic,2,2,yes
+U2,1,AMS1117-3.3,SOT-223-3_TabPin2,AMS1117-3.3,Basic,5,5,yes
+C6 C12 C13 C24,4,10uF,C_1206_3216Metric,10uF,Basic,2,8,yes
+C7 C9,2,22uF,C_1206_3216Metric,22uF,Basic,3,6,yes
+R1 R6 R7 R8 R10 R12,6,1k,R_0805_2012Metric,1k,Basic,0.2,1.2,yes
+D4,1,PWR green,LED_0805_2012Metric,PWR green,Basic,1.0,1.0,yes
+J2,1,USB-C,USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal,USB-C,Basic,8,8,yes
+R2 R3,2,5.1k,R_0805_2012Metric,5.1k,Basic,0.2,0.4,yes
+U3,1,USBLC6-2SC6,SOT-23-6,USBLC6-2SC6,Basic,6,6,yes
+U4,1,ESP32-S3-WROOM-1-N8,ESP32-S3-WROOM-1,ESP32-S3-WROOM-1-N8,Basic,260,260,yes
+R4 R5 R25 R26 R27 R28,6,10k,R_0805_2012Metric,10k,Basic,0.2,1.2,yes
+C11,1,1uF,C_0805_2012Metric,1uF,Basic,0.5,0.5,yes
+SW1,1,RESET,SW_SPST_TL3342,RESET,Basic,4,4,yes
+SW2,1,BOOT,SW_SPST_TL3342,BOOT,Basic,4,4,yes
+D5,1,WIFI blue,LED_0805_2012Metric,WIFI blue,Basic,1.0,1.0,yes
+D6,1,MODBUS yellow,LED_0805_2012Metric,MODBUS yellow,Basic,1.0,1.0,yes
+D7,1,FAULT red,LED_0805_2012Metric,FAULT red,Basic,1.0,1.0,yes
+PS1,1,B0505S-1WR3,B0505S_SIP4,B0505S-1WR3,Basic,75,75,yes
+R9,1,220,R_0805_2012Metric,220,Basic,0.2,0.2,yes
+U5,1,6N137 (TX),DIP-8_W7.62mm,6N137 (TX),Basic,25,25,yes
+R11 R13,2,330,R_0805_2012Metric,330,Basic,0.2,0.4,yes
+U6,1,6N137 (RX),DIP-8_W7.62mm,6N137 (RX),Basic,25,25,yes
+U7,1,PC817 (DE),DIP-4_W7.62mm,PC817 (DE),Basic,4,4,yes
+R14 R23 R24,3,4.7k,R_0805_2012Metric,4.7k,Basic,0.2,0.6,yes
+U8,1,MAX485 (5V),SOIC-8_3.9x4.9mm_P1.27mm,MAX485 (5V),Basic,12,12,yes
+D8,1,SM712,SOT-23,SM712,Basic,6,6,yes
+R15,1,120,R_0805_2012Metric,120,Basic,0.2,0.2,yes
+JP1,1,TERM 120R,PinHeader_1x02_P2.54mm_Vertical,TERM 120R,Basic,1,1,yes
+R16 R17,2,680,R_0805_2012Metric,680,Basic,0.2,0.4,yes
+JP2,1,BIAS A+,PinHeader_1x02_P2.54mm_Vertical,BIAS A+,Basic,1,1,yes
+JP3,1,BIAS B-,PinHeader_1x02_P2.54mm_Vertical,BIAS B-,Basic,1,1,yes
+J3,1,RS485-1 A/B/GND_ISO,"TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",RS485-1 A/B/GND_ISO,Basic,15,15,yes
+U9,1,MAX3485,SOIC-8_3.9x4.9mm_P1.27mm,MAX3485,Full,15,15,yes
+C17 C18 C19 C20 C21 C22 C28,7,100nF,C_0805_2012Metric,100nF,Full,0.5,3.5,yes
+R18 R22 R29 R31 R33 R34 R35 R39,8,10k,R_0805_2012Metric,10k,Full,0.2,1.6,yes
+D9,1,SM712,SOT-23,SM712,Full,6,6,yes
+R19,1,120,R_0805_2012Metric,120,Full,0.2,0.2,yes
+JP4,1,TERM 120R,PinHeader_1x02_P2.54mm_Vertical,TERM 120R,Full,1,1,yes
+R20 R21,2,470,R_0805_2012Metric,470,Full,0.2,0.4,yes
+JP5,1,BIAS A+,PinHeader_1x02_P2.54mm_Vertical,BIAS A+,Full,1,1,yes
+JP6,1,BIAS B-,PinHeader_1x02_P2.54mm_Vertical,BIAS B-,Full,1,1,yes
+J4,1,RS485-2 A/B/GND,"TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",RS485-2 A/B/GND,Full,15,15,yes
+U10,1,MAX3232,SOIC-16_3.9x9.9mm_P1.27mm,MAX3232,Full,18,18,yes
+J5,1,RS232 TX/RX/GND,"TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",RS232 TX/RX/GND,Full,15,15,yes
+JP7,1,PORT2 RX: 485|232,PinHeader_1x03_P2.54mm_Vertical,PORT2 RX: 485|232,Full,1,1,yes
+U11,1,PCF8563T,SOIC-8_3.9x4.9mm_P1.27mm,PCF8563T,Basic,15,15,yes
+Y1,1,32.768kHz,Crystal_SMD_3215-2Pin_3.2x1.5mm,32.768kHz,Basic,5,5,yes
+D10,1,BAT54C,SOT-23,BAT54C,Basic,2,2,yes
+BT1,1,CR1220,BatteryHolder_Keystone_3000_1x12mm,CR1220,Basic,20,20,yes
+J6,1,OLED (GND VCC SCL SDA),PinSocket_1x04_P2.54mm_Vertical,OLED (GND VCC SCL SDA),Basic,5,5,yes
+J7,1,PV DOCTOR,PinHeader_2x05_P2.54mm_Vertical,PV DOCTOR,Basic,6,6,yes
+J8,1,microSD,microSD_HC_Hirose_DM3AT-SF-PEJM5,microSD,Basic,15,15,yes
+J9,1,ETHERNET W5500 module,PinSocket_2x05_P2.54mm_Vertical,ETHERNET W5500 module,Full,10,10,yes
+J10,1,4G MODEM (A7670/SIM7600 board),PinSocket_1x06_P2.54mm_Vertical,4G MODEM (A7670/SIM7600 board),Full,6,6,yes
+C25,1,470uF 10V,CP_Radial_D8.0mm_P3.50mm,470uF 10V,Full,6,6,yes
+Q1 Q2,2,MMBT2222A,SOT-23,MMBT2222A,Full,1,2,yes
+R30 R41,2,4.7k,R_0805_2012Metric,4.7k,Full,0.2,0.4,yes
+K1,1,SRD-05VDC-SL-C,Relay_SPDT_SANYOU_SRD_Series_Form_C,SRD-05VDC-SL-C,Full,25,25,yes
+D11,1,1N4148W,D_SOD-123,1N4148W,Full,1,1,yes
+R32 R37,2,1k,R_0805_2012Metric,1k,Full,0.2,0.4,yes
+J11,1,RELAY NO/COM/NC (max 30VDC 2A),"TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",RELAY NO/COM/NC (max 30VDC 2A),Full,15,15,yes
+J12,1,CT CLAMP (SCT-013),Jack_3.5mm_CUI_SJ1-3523N_Horizontal,CT CLAMP (SCT-013),Full,8,8,yes
+C26,1,10uF,C_1206_3216Metric,10uF,Full,2,2,yes
+R36,1,33 (DNP: current-type CT),R_0805_2012Metric,33 (DNP: current-type CT),Full,0.2,0,DNP
+C27,1,1nF,C_0805_2012Metric,1nF,Full,0.5,0.5,yes
+J13,1,IRRADIANCE 0-10V / 4-20mA,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",IRRADIANCE 0-10V / 4-20mA,Full,12,12,yes
+R38,1,27k,R_0805_2012Metric,27k,Full,0.2,0.2,yes
+R40,1,150 (DNP: 4-20mA),R_0805_2012Metric,150 (DNP: 4-20mA),Full,0.2,0,DNP
+J14,1,PANEL TEMP DS18B20 (3V3/DQ/GND),"TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",PANEL TEMP DS18B20 (3V3/DQ/GND),Full,15,15,yes
+
+(module),1,"PCB 2-layer 130x95 mm, 5 pcs (JLCPCB/PCBPower), per board",,,Basic,250,250,yes
+(module),1,CR1220 coin cell,,,Basic,30,30,yes
+(module),1,microSD card 8-16 GB,,,Basic,250,250,yes
+(module),1,0.96in SSD1306 OLED (already owned),,,Basic,0,0,yes
+(module),1,W5500 Ethernet module,,,Full,450,450,yes
+(module),1,A7670C / SIM7600 4G breakout with SIM slot,,,Full,1500,1500,yes
+(module),1,SCT-013-030 CT clamp,,,Full,450,450,yes
+(module),1,DS18B20 waterproof probe,,,Full,120,120,yes

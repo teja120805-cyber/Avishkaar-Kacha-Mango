@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PV Doctor</title>
+<script src="/static/chart.umd.js"></script>
+<style>
+  :root { --bg:#0f1419; --card:#1a2129; --line:#2a333d; --text:#e6edf3; --mute:#8b98a5;
+          --sun:#f5b301; --ok:#2fbf71; --bad:#ff5d5d; --warn:#ff9f43; --blue:#4da3ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; gap:14px; padding:12px 20px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { margin:0; font-size:20px; } header h1 span { color:var(--sun); }
+  .pill { padding:4px 10px; border-radius:999px; font-size:12px; border:1px solid var(--line); color:var(--mute); }
+  .pill.on { color:var(--ok); border-color:var(--ok); } .pill.sim { color:var(--warn); border-color:var(--warn); }
+  main { display:grid; grid-template-columns: 1.6fr 1fr; gap:16px; padding:16px 20px; }
+  @media (max-width:900px){ main { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .card h2 { margin:0 0 10px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); font-weight:600; }
+  #verdict .label { font-size:30px; font-weight:700; margin:2px 0 6px; }
+  #verdict .conf { color:var(--mute); font-size:14px; }
+  .bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin:8px 0 12px; }
+  .bar > div { height:100%; background:var(--sun); }
+  .why { font-size:14px; line-height:1.45; margin-bottom:8px; }
+  .fix { font-size:15px; line-height:1.45; background:#13202b; border-left:3px solid var(--blue); padding:8px 10px; border-radius:6px; }
+  .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+  .kpi { background:#121920; border-radius:8px; padding:8px; text-align:center; }
+  .kpi b { display:block; font-size:18px; } .kpi small { color:var(--mute); font-size:11px; }
+  button { background:#24303c; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:14px; cursor:pointer; }
+  button:hover { border-color:var(--sun); }
+  button.primary { background:var(--sun); color:#111; font-weight:700; border-color:var(--sun); }
+  button.sel { border-color:var(--sun); color:var(--sun); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:6px 0; }
+  input, select { background:#121920; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 9px; font-size:14px; }
+  .mute { color:var(--mute); font-size:12px; }
+  #banner { display:none; background:#3a2a00; color:#ffd36b; text-align:center; padding:6px; font-size:13px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; } td { padding:4px 2px; border-bottom:1px solid var(--line); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  pre { white-space:pre-wrap; font-size:11px; color:var(--mute); margin:0; max-height:120px; overflow:auto; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>PV <span>Doctor</span></h1>
+  <span class="mute" id="site"></span>
+  <span class="pill" id="espPill">ESP: not connected</span>
+  <span class="pill" id="emuPill">Emulator: -</span>
+  <span class="pill" id="srcPill"></span>
+  <span class="pill" id="modelPill"></span>
+  <div style="flex:1"></div>
+  <label class="mute">Input
+    <select id="source">
+      <option value="sim">Simulator (physics model)</option>
+      <option value="manual">Real panel: load resistors + ESP voltage</option>
+      <option value="esp">Tester: ESP32 sweeps (emulator or real panel)</option>
+    </select>
+  </label>
+</header>
+<div id="banner">SIMULATED DATA: curves come from the PV physics model, not a real panel.</div>
+
+<main>
+  <section>
+    <div class="card">
+      <h2>I-V curve <span class="mute">(gray = healthy reference, yellow = now, dashed = power)</span></h2>
+      <canvas id="chart" height="250"></canvas>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" onclick="sweep()">Sweep &amp; diagnose</button>
+        <button onclick="post('/api/baseline')">Save healthy reference</button>
+        <button onclick="cleanRetest()">Clean &amp; re-test (wiper)</button>
+        <label class="mute"><input type="checkbox" id="auto" onchange="toggleAuto()"> auto-sweep every 1.5 s</label>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px" id="simCard">
+      <h2>Simulator controls</h2>
+      <div class="row" id="faultBtns"></div>
+      <div class="row">
+        <span class="mute">Severity</span>
+        <input type="range" id="sev" min="0.1" max="1" step="0.05" value="0.6" onchange="setSim()">
+        <span id="sevVal" class="mute"></span>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="live" onchange="setSim()"> <b>Model panel live</b>: hand over ultrasonic = shade, touch = dust, button 1 = loose connector, button 2 = bypass diode, tilt = angle</label>
+      </div>
+      <div class="row" id="chips"></div>
+      <div class="mute" id="liveInfo"></div>
+    </div>
+
+    <div class="card hidden" style="margin-top:16px" id="manualCard">
+      <h2>Manual load sweep (real panel)</h2>
+      <div class="mute">Connect one load resistor at a time across the panel. Type its value and press Capture. Start with "open circuit", end with the smallest resistor. Current = V / R.</div>
+      <div class="row">
+        <span>Panel voltage now: <b id="vnow">-</b></span>
+      </div>
+      <div class="row">
+        <input id="rohm" placeholder="load in ohms, e.g. 47" size="14">
+        <button onclick="capture()">Capture point</button>
+        <button onclick="capture('open')">Capture open circuit</button>
+        <button onclick="post('/api/manual/clear')">Clear points</button>
+      </div>
+      <div class="row">
+        <input id="mv" placeholder="or type V" size="7"><input id="mi" placeholder="and I (A)" size="7">
+        <button onclick="captureVI()">Add typed point</button>
+      </div>
+      <div class="mute" id="pts"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card" id="verdict">
+      <h2>Diagnosis</h2>
+      <div class="label" id="vLabel">Waiting for a sweep</div>
+      <div class="conf" id="vConf"></div>
+      <div class="bar"><div id="vBar" style="width:0%"></div></div>
+      <div class="why" id="vWhy"></div>
+      <div class="fix" id="vFix">Press "Sweep &amp; diagnose".</div>
+      <div class="kpis">
+        <div class="kpi"><b id="kLoss">-</b><small>power lost</small></div>
+        <div class="kpi"><b id="kRs">-</b><small>Rs per year*</small></div>
+        <div class="kpi"><b id="kP">-</b><small>Pmax now / ref</small></div>
+      </div>
+      <div class="mute" id="vBasis" style="margin-top:8px"></div>
+      <div class="mute" id="vMethod"></div>
+    </div>
+
+    <div class="card" style="margin-top:16px" id="trialCard">
+      <h2>Blind trial</h2>
+      <div class="row">
+        <label><input type="checkbox" id="trialOn" onchange="post('/api/trial',{on:this.checked})"> Score each sweep against what the judge did (revealed after the verdict)</label>
+      </div>
+      <div class="row"><span style="font-size:28px;font-weight:700" id="score">-</span><span class="mute" id="scoreSub"></span>
+        <div style="flex:1"></div><button onclick="post('/api/trial',{reset:true})">Reset</button></div>
+      <table id="trials"></table>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Close the loop</h2>
+      <div class="row">
+        <span class="mute">Alert</span><input id="alertId" size="14" onchange="saveSettings()">
+        <span class="mute">Site</span><input id="siteIn" size="18" onchange="saveSettings()">
+      </div>
+      <div class="row">
+        <button onclick="solarfleet()">Report to SolarFleet</button>
+      </div>
+      <div class="row">
+        <input id="phone" placeholder="+91 technician number" size="16" onchange="saveSettings()">
+        <button onclick="sms()">SMS technician (GSM)</button>
+        <label class="mute"><input type="checkbox" id="smsAuto" onchange="saveSettings()"> auto-SMS on fault</label>
+      </div>
+      <pre id="loopOut"></pre>
+    </div>
+
+    <div class="card hidden" style="margin-top:16px" id="camCard">
+      <h2>Panel camera</h2>
+      <img id="cam" style="width:100%;border-radius:8px" alt="webcam">
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>History</h2>
+      <table id="hist"></table>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>ESP log</h2>
+      <pre id="log"></pre>
+      <div class="mute" id="sens"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const FAULTS = [["healthy","Healthy"],["soiling","Soiling"],["partial_shading","Shading"],
+                ["series_resistance","Series R (loose connector)"],["bypass_diode_short","Bypass diode short"]];
+let st = {}, autoT = null, editing = false;
+const $ = id => document.getElementById(id);
+
+const chart = new Chart($("chart"), {
+  type: "scatter",
+  data: { datasets: [
+    { label:"Healthy reference", data:[], showLine:true, borderColor:"#6b7785", pointRadius:0, borderWidth:2 },
+    { label:"Now", data:[], showLine:true, borderColor:"#f5b301", pointRadius:0, borderWidth:3 },
+    { label:"Power now (W)", data:[], showLine:true, borderColor:"#4da3ff", borderDash:[6,4], pointRadius:0, borderWidth:2, yAxisID:"p" },
+    { label:"Manual points", data:[], borderColor:"#2fbf71", backgroundColor:"#2fbf71", pointRadius:5 },
+  ]},
+  options: { animation:false, responsive:true,
+    scales: { x:{ title:{display:true,text:"Voltage (V)",color:"#8b98a5"}, ticks:{color:"#8b98a5"}, grid:{color:"#222b34"}, min:0 },
+              y:{ title:{display:true,text:"Current (A)",color:"#8b98a5"}, ticks:{color:"#8b98a5"}, grid:{color:"#222b34"}, min:0 },
+              p:{ position:"right", title:{display:true,text:"Power (W)",color:"#4da3ff"}, ticks:{color:"#4da3ff"}, grid:{display:false}, min:0 } },
+    plugins:{ legend:{ labels:{ color:"#c9d1d9" } } } }
+});
+
+$("faultBtns").innerHTML = FAULTS.map(([k,l]) => `<button id="fb_${k}" onclick="pick('${k}')">${l}</button>`).join("");
+
+async function post(url, body) {
+  const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body||{})});
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok && j.error) alert(j.error);
+  refresh(); return j;
+}
+const pts = c => c ? c.v.map((v,k)=>({x:v,y:c.i[k]})) : [];
+
+async function refresh() {
+  st = await (await fetch("/api/state")).json();
+  chart.data.datasets[0].data = pts(st.baseline);
+  chart.data.datasets[1].data = pts(st.curve);
+  chart.data.datasets[2].data = st.curve ? st.curve.v.map((v,k)=>({x:v,y:v*st.curve.i[k]})) : [];
+  chart.data.datasets[3].data = st.source==="manual" ? st.manual_points.map(p=>({x:p[0],y:p[1]})) : [];
+  chart.update();
+
+  $("espPill").textContent = st.esp_connected ? "ESP: connected" : "ESP: not connected";
+  $("espPill").className = "pill" + (st.esp_connected ? " on" : "");
+  $("srcPill").textContent = {sim:"SIMULATED", manual:"REAL: manual loads", esp:"TESTER sweep"}[st.source];
+  $("emuPill").textContent = st.emu_connected ? "Emulator: connected (truth hidden until verdict)" : "Emulator: not connected";
+  $("emuPill").className = "pill" + (st.emu_connected ? " on" : "");
+  const tr = st.trial || {rows:[]};
+  if (!editing) $("trialOn").checked = tr.on;
+  const okN = tr.rows.filter(x=>x.correct).length;
+  $("score").textContent = tr.rows.length ? `${okN} / ${tr.rows.length}` : "-";
+  $("scoreSub").textContent = tr.rows.length ? "  correct, judged blind" : (tr.on ? "  waiting for the first sweep" : "");
+  $("trials").innerHTML = tr.rows.slice(0,10).map(x=>`<tr><td>${x.time}</td><td>said: <b>${x.said}</b></td><td>judge did: ${x.did}</td><td style="color:${x.correct?'var(--ok)':'var(--bad)'}">${x.correct?'✓':'✗'}</td></tr>`).join("");
+  $("srcPill").className = "pill" + (st.source==="sim" ? " sim" : " on");
+  $("modelPill").textContent = st.model ? "model: random forest" : "model: physics rules";
+  $("banner").style.display = st.source==="sim" ? "block" : "none";
+  $("site").textContent = st.site;
+  if (!editing) {
+    $("source").value = st.source;
+    if (document.activeElement !== $("phone")) $("phone").value = st.phone;
+    if (document.activeElement !== $("alertId")) $("alertId").value = st.alert_id;
+    if (document.activeElement !== $("siteIn")) $("siteIn").value = st.site;
+    $("smsAuto").checked = st.sms_auto; $("live").checked = st.sim.live; $("sev").value = st.sim.severity;
+  }
+  $("sevVal").textContent = Math.round(st.sim.severity*100) + "%";
+  FAULTS.forEach(([k]) => $("fb_"+k).className = st.sim.fault===k ? "sel" : "");
+  $("simCard").classList.toggle("hidden", st.source!=="sim");
+  $("manualCard").classList.toggle("hidden", st.source!=="manual");
+
+  const s = st.sensors || {};
+  $("sens").textContent = Object.keys(s).length ? "Sensors: " + Object.entries(s).filter(([k])=>!["type","at"].includes(k)).map(([k,v])=>`${k}=${typeof v==="number"?Math.round(v*100)/100:v}`).join("  ") : "";
+  const chip = (on, txt) => `<span class="pill${on ? " sim" : ""}">${txt}</span>`;
+  $("chips").innerHTML = st.sim.live && Object.keys(s).length ? [
+    chip(s.dist_cm !== undefined && s.dist_cm < 30, "shade " + (s.dist_cm !== undefined ? Math.round(s.dist_cm) + " cm" : "-")),
+    chip(s.dust, "dust " + (s.dust ? "ON" : "off")),
+    chip(s.conn, "connector " + (s.conn ? "LOOSE" : "ok")),
+    chip(s.bypass, "bypass diode " + (s.bypass ? "FAILED" : "ok")),
+    chip(s.tilt_deg !== undefined && Math.abs(s.tilt_deg - st.opt_tilt) >= 20, "tilt " + (s.tilt_deg !== undefined ? Math.round(s.tilt_deg) + "° (best " + st.opt_tilt + "°)" : "-")),
+    chip(false, "air " + (s.temp_c !== undefined ? s.temp_c + " °C" : "-")),
+  ].join("") : "";
+  $("liveInfo").textContent = st.sim.live ? `Live input is driving the simulator: ${st.live_fault}` + (s.dist_cm!==undefined ? ` (hand at ${Math.round(s.dist_cm)} cm)` : " (no sensor data yet)") : "";
+  $("vnow").textContent = s.v_panel!==undefined ? s.v_panel.toFixed(2)+" V" : "no ESP reading";
+  $("pts").textContent = st.manual_points.length + " point(s): " + st.manual_points.map(p=>`(${p[0].toFixed(2)} V, ${p[1].toFixed(3)} A)`).join("  ");
+  $("log").textContent = (st.esp_log||[]).join("\n");
+
+  const r = st.result;
+  if (r) {
+    $("vLabel").textContent = r.label;
+    $("vLabel").style.color = r.fault==="healthy"||r.fault==="baseline" ? "var(--ok)" : "var(--bad)";
+    $("vConf").textContent = r.fault==="baseline" ? "" : `${Math.round(r.confidence*100)}% confidence` + (r.sim_truth ? `   (simulated fault: ${r.sim_truth})` : "")
+      + (r.reveal && r.reveal.truth ? `   ·   reveal: judge did ${r.reveal.truth.join(" + ")} ${r.reveal.correct ? "✓" : "✗"}` : "");
+    $("vBar").style.width = (r.confidence*100)+"%";
+    $("vWhy").textContent = r.why||""; $("vFix").textContent = r.fix || "—";
+    $("vLabel").style.color = (r.fault==="healthy"||r.fault==="baseline") ? "var(--ok)" : "var(--bad)";
+    $("kLoss").textContent = r.fault==="baseline" ? "-" : r.power_loss_pct.toFixed(0)+"%";
+    $("kRs").textContent = r.fault==="baseline" ? "-" : "₹"+(r.rupees_per_year||0).toLocaleString("en-IN");
+    $("kP").textContent = r.stats && r.base_stats ? `${r.stats.pmax.toFixed(2)} / ${r.base_stats.pmax.toFixed(2)} W` : "-";
+    $("vBasis").textContent = r.loss_basis ? "* " + r.loss_basis : "";
+    $("vMethod").textContent = r.method ? "Method: " + r.method : "";
+  }
+  $("hist").innerHTML = (st.history||[]).map(h=>`<tr><td>${h.time}</td><td>${h.label}</td><td>${Math.round(h.conf*100)}%</td><td>-${h.loss}%</td><td class="mute">${h.source}</td></tr>`).join("");
+}
+
+function sweep(){ return post("/api/sweep"); }
+async function cleanRetest(){ const j = await post("/api/clean"); $("loopOut").textContent = j.note || (j.ok ? "Cleaned and re-tested." : ""); }
+let camOk = true;
+function camTick(){ const img = $("cam"); const t = new Image();
+  t.onload = () => { img.src = t.src; $("camCard").classList.remove("hidden"); };
+  t.onerror = () => { $("camCard").classList.add("hidden"); camOk = false; };
+  t.src = "/api/cam.jpg?t=" + Date.now(); }
+camTick(); setInterval(() => { if (camOk) camTick(); }, 1500);
+function pick(f){ post("/api/settings", {fault:f}).then(()=>sweep()); }
+function setSim(){ post("/api/settings", {severity:parseFloat($("sev").value), live:$("live").checked}); }
+function saveSettings(){ post("/api/settings", {phone:$("phone").value, alert_id:$("alertId").value, site:$("siteIn").value, sms_auto:$("smsAuto").checked}); }
+$("source").onchange = () => post("/api/settings", {source:$("source").value});
+function toggleAuto(){ clearInterval(autoT); autoT = $("auto").checked ? setInterval(sweep, 1500) : null; }
+function capture(open){ post("/api/manual/point", {r_ohm: open ? "open" : $("rohm").value}); }
+function captureVI(){ post("/api/manual/point", {v:parseFloat($("mv").value), i:parseFloat($("mi").value)}); }
+async function sms(){ const j = await post("/api/sms"); $("loopOut").textContent = j.ok ? "SMS sent to ESP/GSM:\n"+j.text : "SMS not sent: " + (j.error||"ESP not connected? see log"); }
+async function solarfleet(){ const j = await post("/api/solarfleet"); $("loopOut").textContent = (j.sent ? "Reported to SolarFleet.\n" : (j.ok ? "SolarFleet URL not set; this is the payload:\n" : "Failed: "+j.error+"\n")) + JSON.stringify(j.payload, null, 1); }
+document.querySelectorAll("input").forEach(el => { el.addEventListener("focus",()=>editing=true); el.addEventListener("blur",()=>editing=false); });
+refresh(); setInterval(refresh, 800);
+</script>
+</body>
+</html>

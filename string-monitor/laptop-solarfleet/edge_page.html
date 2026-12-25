@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SolarFleet · On-site string monitor</title>
+<style>
+  body { margin:0; font-family:system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#f6f8fa; color:#1f2328; }
+  header { background:#0f1720; color:#fff; padding:14px 22px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; } header h1 span { color:#f0b429; }
+  .pill { font-size:12px; padding:4px 10px; border-radius:999px; background:#26323f; }
+  .pill.p-ok { background:rgba(46,160,67,.25); color:#7ee787; } .pill.p-bad { background:rgba(248,81,73,.25); color:#ffa198; }
+  .pill.p-warn { background:rgba(210,153,34,.25); color:#f2cc60; }
+  main { max-width:1100px; margin:18px auto; padding:0 18px; }
+  .card { background:#fff; border:1px solid #d0d7de; border-radius:10px; padding:16px; margin-bottom:16px; }
+  .card h2 { margin:0 0 10px; font-size:15px; color:#57606a; }
+  .alert { border-left:4px solid #d29922; background:#fff8f0; padding:10px 12px; border-radius:4px; margin-bottom:10px; }
+  .alert.critical { border-color:#f85149; background:#fff5f5; }
+  .alert .t { font-size:12px; color:#57606a; margin-top:3px; }
+  .strings { display:flex; gap:10px; }
+  .s { flex:1; text-align:center; border:1px solid #d0d7de; border-radius:8px; padding:8px; }
+  .s.weak { border-color:#d29922; } .s.open { border-color:#f85149; }
+  .bar { height:110px; background:#f0f2f4; border-radius:5px; position:relative; overflow:hidden; margin:6px 0; }
+  .bar i { position:absolute; bottom:0; left:0; right:0; background:#2ea043; transition:height .5s; }
+  .s.weak .bar i { background:#d29922; } .s.open .bar i { background:#f85149; }
+  .pct { font-weight:700; font-size:18px; } small { color:#57606a; }
+  table { width:100%; border-collapse:collapse; font-size:13px; } td, th { text-align:left; padding:5px 6px; border-bottom:1px solid #eaeef2; }
+  .muted { color:#57606a; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span>SolarFleet</span> · On-site string monitor</h1>
+  <span class="pill" id="edge">waiting for site gateway…</span>
+  <span class="pill" id="late" style="display:none"></span>
+</header>
+<main>
+  <div id="open"></div>
+  <div id="invs"><div class="card muted">No data from the site yet.</div></div>
+  <div class="card"><h2>Alert history</h2>
+    <table><thead><tr><th>Found on site</th><th>Reached SolarFleet</th><th>Where</th><th>What</th><th>Status</th></tr></thead>
+    <tbody id="hist"></tbody></table></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const t = ts => ts ? new Date(ts * 1000).toLocaleTimeString() : "-";
+function render(d) {
+  const e = d.edges[0];
+  if (e) {
+    const silent = d.now - e.last_seen, on = silent < 15;
+    $("edge").textContent = on ? `${e.edge_id} at ${e.site_id}: online` : `${e.edge_id}: no contact for ${Math.round(silent)} s (site offline?)`;
+    $("edge").className = "pill " + (on ? "p-ok" : "p-bad");
+  }
+  if (d.readings_backfilled) {
+    $("late").style.display = ""; $("late").className = "pill p-warn";
+    $("late").textContent = `${d.readings_backfilled} readings delivered late from an offline period`;
+  }
+  $("open").innerHTML = d.alerts.filter(a => a.status === "open").map(a => `<div class="alert ${a.severity}">
+     <b>${a.inverter_id}${a.string ? " · String " + a.string : ""}</b> · ${a.message}
+     <div class="t">Found on site at ${t(a.ts)} · reached SolarFleet at ${t(a.received_at)}${a.received_at - a.ts > 10 ? " · detected while the site was offline" : ""}</div></div>`).join("");
+  $("invs").innerHTML = d.inverters.map(r => `<div class="card"><h2>${r.inverter_id} · sun ${r.irradiance ?? "-"} W/m² · last reading ${t(r.ts)}</h2>
+     <div class="strings">${r.strings.map(s => `<div class="s ${s.state}"><b>S${s.n}</b>
+       <div class="bar"><i style="height:${Math.max(0, Math.min(1.2, s.ratio)) / 1.2 * 100}%"></i></div>
+       <div class="pct">${Math.round(s.ratio * 100)}%</div><small>${s.i.toFixed(2)} A · ${s.v ? s.v.toFixed(0) : "-"} V</small></div>`).join("")}</div></div>`).join("")
+     || '<div class="card muted">No data from the site yet.</div>';
+  $("hist").innerHTML = d.alerts.map(a => `<tr><td>${t(a.ts)}</td><td>${t(a.received_at)}</td>
+     <td>${a.inverter_id}${a.string ? " S" + a.string : ""}</td><td>${a.message}</td>
+     <td>${a.status === "cleared" ? "cleared " + t(a.cleared_ts) : "<b>open</b>"}</td></tr>`).join("");
+}
+async function tick() { try { render(await (await fetch("/api/edge/state")).json()); } catch (e) {} }
+tick(); setInterval(tick, 2000);
+</script>
+</body>
+</html>

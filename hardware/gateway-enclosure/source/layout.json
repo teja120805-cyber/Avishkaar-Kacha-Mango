@@ -1,0 +1,307 @@
+{
+ "_note": "SolarFleet Modbus Gateway rev B (side bay for Ethernet + 4G). Board coordinates in mm, origin at the board's LOWER-left corner, X right, Y up (Y = 95 - KiCad y). Heights are above the PCB top surface unless marked abs. Edit and re-run build_enclosure.py.",
+ "board": {
+  "w": 130.0,
+  "h": 95.0,
+  "t": 1.6,
+  "corner_r": 3.0
+ },
+ "glb_offset": [
+  -100.0,
+  145.0
+ ],
+ "mount_holes": [
+  [
+   4,
+   91
+  ],
+  [
+   126,
+   64
+  ],
+  [
+   4,
+   4
+  ],
+  [
+   126,
+   4
+  ]
+ ],
+ "nylon_holes": [
+  [
+   126,
+   4
+  ]
+ ],
+ "max_component_height": 19.0,
+ "edge_connectors": [
+  {
+   "name": "J14_TEMP",
+   "side": "N",
+   "pos": 17.15,
+   "z0": 0.5,
+   "w": 16.3,
+   "h": 6.5,
+   "terminal": true,
+   "label": "TEMP"
+  },
+  {
+   "name": "J13_IRR",
+   "side": "N",
+   "pos": 32.65,
+   "z0": 0.5,
+   "w": 11.3,
+   "h": 6.5,
+   "terminal": true,
+   "label": "IRR"
+  },
+  {
+   "name": "J11_RELAY",
+   "side": "N",
+   "pos": 48.15,
+   "z0": 0.5,
+   "w": 16.3,
+   "h": 6.5,
+   "terminal": true,
+   "label": "RELAY"
+  },
+  {
+   "name": "J1_DCIN",
+   "side": "S",
+   "pos": 13.65,
+   "z0": 0.5,
+   "w": 11.3,
+   "h": 6.5,
+   "terminal": true,
+   "label": "9-24V"
+  },
+  {
+   "name": "J4_RS485_2",
+   "side": "S",
+   "pos": 38.15,
+   "z0": 0.5,
+   "w": 16.3,
+   "h": 6.5,
+   "terminal": true,
+   "label": "RS485-2"
+  },
+  {
+   "name": "J5_RS232",
+   "side": "S",
+   "pos": 58.15,
+   "z0": 0.5,
+   "w": 16.3,
+   "h": 6.5,
+   "terminal": true,
+   "label": "RS232"
+  },
+  {
+   "name": "J3_RS485_1",
+   "side": "S",
+   "pos": 104.15,
+   "z0": 0.5,
+   "w": 16.3,
+   "h": 6.5,
+   "terminal": true,
+   "label": "RS485-1 ISO"
+  },
+  {
+   "name": "J2_USBC",
+   "side": "W",
+   "pos": 71.0,
+   "z0": -1.6,
+   "w": 11.0,
+   "h": 6.4,
+   "label": "USB"
+  },
+  {
+   "name": "J8_SD",
+   "side": "W",
+   "pos": 54.5,
+   "z0": -0.2,
+   "w": 14.0,
+   "h": 2.8,
+   "label": "SD"
+  },
+  {
+   "name": "ETH_RJ45",
+   "side": "E",
+   "pos": 72.5,
+   "z0": 0.5,
+   "w": 16.0,
+   "h": 14.0,
+   "notch": true,
+   "label": "LAN"
+  },
+  {
+   "name": "ANT_4G_SMA",
+   "side": "E",
+   "pos": 35.0,
+   "z0": 1.65,
+   "w": 6.5,
+   "h": 6.5,
+   "circle": true,
+   "closed": true,
+   "label": "4G ANT"
+  },
+  {
+   "name": "CT_CABLE",
+   "side": "E",
+   "pos": 53.0,
+   "z0": -0.3,
+   "w": 6.0,
+   "h": 6.0,
+   "circle": true,
+   "closed": true,
+   "label": "CT"
+  },
+  {
+   "name": "PVDOC_CABLE",
+   "side": "N",
+   "pos": 150.0,
+   "z0": 2.9,
+   "w": 8.0,
+   "h": 8.0,
+   "circle": true,
+   "closed": true,
+   "label": "PV DOC"
+  }
+ ],
+ "top_features": [
+  {
+   "name": "OLED",
+   "type": "window",
+   "x": 68.0,
+   "y": 25.0,
+   "w": 24.0,
+   "h": 13.0,
+   "lid_mount": true,
+   "module": 27.0,
+   "hole_pitch": 23.0
+  },
+  {
+   "name": "D4_PWR",
+   "type": "led",
+   "x": 12.4,
+   "y": 18.6,
+   "label": "PWR",
+   "label_d": [
+    0,
+    5.5
+   ]
+  },
+  {
+   "name": "D5_WIFI",
+   "type": "led",
+   "x": 52.2,
+   "y": 63.0,
+   "label": "WIFI",
+   "pipe_od": 4.0,
+   "label_d": [
+    0,
+    5.5
+   ]
+  },
+  {
+   "name": "D6_MB",
+   "type": "led",
+   "x": 29.7,
+   "y": 56.3,
+   "label": "485",
+   "label_d": [
+    0,
+    -5.5
+   ]
+  },
+  {
+   "name": "D7_ERR",
+   "type": "led",
+   "x": 37.8,
+   "y": 56.3,
+   "label": "ERR",
+   "label_d": [
+    0,
+    -5.5
+   ]
+  },
+  {
+   "name": "SW1_RST",
+   "type": "pinhole",
+   "x": 32.3,
+   "y": 61.0,
+   "btn_top": 1.5,
+   "label": "RST",
+   "label_d": [
+    0,
+    5.0
+   ]
+  },
+  {
+   "name": "SW2_BOOT",
+   "type": "pinhole",
+   "x": 41.5,
+   "y": 61.0,
+   "btn_top": 1.5,
+   "label": "BOOT",
+   "label_d": [
+    0,
+    5.0
+   ]
+  }
+ ],
+ "lid_text": "SolarFleet",
+ "lid_subtext": "MODBUS GATEWAY",
+ "lid_text_pos": [
+  155,
+  50
+ ],
+ "bay": {
+  "x1": 190.0
+ },
+ "bay_posts": [
+  [
+   160,
+   3
+  ],
+  [
+   160,
+   92
+  ]
+ ],
+ "bay_modules": [
+  {
+   "name": "W5500_ETH",
+   "x0": 135,
+   "y0": 58.5,
+   "x1": 190,
+   "y1": 86.5,
+   "post_h": 4.0,
+   "comp_h": 14.0,
+   "rj45": [
+    174,
+    190,
+    64.5,
+    80.5
+   ]
+  },
+  {
+   "name": "LTE_4G",
+   "x0": 145,
+   "y0": 10,
+   "x1": 185,
+   "y1": 45,
+   "post_h": 4.0,
+   "comp_h": 6.0
+  }
+ ],
+ "roof_vents": {
+  "x0": 138,
+  "x1": 176,
+  "y0": 62,
+  "y1": 74,
+  "w": 2.0,
+  "pitch": 5.0
+ },
+ "lid_text_size": 8.0
+}

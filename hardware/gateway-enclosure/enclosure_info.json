@@ -1,0 +1,24 @@
+{
+  "outer_mm": [
+    197.0,
+    102.0,
+    31.6
+  ],
+  "split_z": 23.6,
+  "pcb_bottom_z": 7.5,
+  "pcb_top_z": 9.1,
+  "screws": "4 x M3 x 12 mm from below through base, PCB, into M3 heat-set inserts (4 mm OD) in the lid posts; nylon screw at the isolated corner",
+  "solver": "MANIFOLD",
+  "base_tris": 7258,
+  "lid_tris": 32506,
+  "surface_contacts": {
+    "Base": [
+      "LTE_4G_pcb",
+      "Node_0",
+      "W5500_ETH_pcb"
+    ],
+    "Lid": [
+      "OLED_module_pcb"
+    ]
+  }
+}
